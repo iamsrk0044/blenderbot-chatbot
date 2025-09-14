@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chatbot</title>
+</head>
+<body>
+    <h1>Chat mit Blenderbot</h1>
+    <div id="chat-box"></div>
+    <input type="text" id="user-input" placeholder="Nachricht eingeben..." />
+    <button onclick="sendMessage()">Senden</button>
+
+    <script>
+        async function sendMessage() {
+            const userInput = document.getElementById("user-input").value;
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: userInput })
+            });
+            const data = await response.json();
+            const chatBox = document.getElementById("chat-box");
+            chatBox.innerHTML += `<p><b>Du:</b> ${userInput}</p>`;
+            chatBox.innerHTML += `<p><b>Bot:</b> ${data.reply}</p>`;
+            document.getElementById("user-input").value = "";
+        }
+    </script>
+</body>
+</html>
