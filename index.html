@@ -1,27 +1,168 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
-    <title>Chatbot</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blenderbot Chatbot</title>
+    <style>
+        @keyframes glowing-bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #10151a, #232c38, #10151a);
+            background-size: 400% 400%;
+            animation: glowing-bg 15s ease infinite;
+            color: #e0e6ef;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background-color: rgba(22, 28, 36, 0.7);
+            padding: 2.5em;
+            border-radius: 20px;
+            box-shadow: 0 0 20px #00e6e6, 0 0 40px #00e6e6;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+        h1 {
+            color: #8affff;
+            text-shadow: 0 0 10px #00e6e6, 0 0 20px #00e6e6;
+            font-size: 2.5em;
+            margin-bottom: 0.5em;
+        }
+        #chat-box {
+            border: 1px solid #00e6e6;
+            padding: 1em;
+            height: 40vh;
+            overflow-y: scroll;
+            margin-bottom: 1em;
+            border-radius: 10px;
+            box-shadow: inset 0 0 10px #00e6e6;
+            background-color: rgba(0, 0, 0, 0.3);
+            text-align: left;
+        }
+        .message-container {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 10px;
+        }
+        .message-container.user {
+            justify-content: flex-end;
+        }
+        .message {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        .user .message {
+            background-color: #007bff;
+            color: white;
+        }
+        .bot .message {
+            background-color: #495057;
+            color: white;
+        }
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 1em;
+        }
+        #user-input {
+            flex-grow: 1;
+            padding: 0.8em;
+            border-radius: 20px;
+            border: 1px solid #00e6e6;
+            background-color: #2a3442;
+            color: #e0e6ef;
+            box-shadow: 0 0 10px rgba(0, 230, 230, 0.5);
+            transition: all 0.3s ease;
+        }
+        #user-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px #8affff;
+        }
+        #send-button {
+            padding: 0.8em 1.5em;
+            border-radius: 20px;
+            border: none;
+            background: #00e6e6;
+            color: #10151a;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 10px #00e6e6;
+            transition: all 0.3s ease;
+        }
+        #send-button:hover {
+            background: #8affff;
+            box-shadow: 0 0 20px #8affff;
+        }
+    </style>
 </head>
 <body>
-    <h1>Chat mit Blenderbot</h1>
-    <div id="chat-box"></div>
-    <input type="text" id="user-input" placeholder="Nachricht eingeben..." />
-    <button onclick="sendMessage()">Senden</button>
-
+    <div class="container">
+        <h1>Chat mit Blenderbot</h1>
+        <div id="chat-box"></div>
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Nachricht eingeben...">
+            <button id="send-button">Senden</button>
+        </div>
+    </div>
     <script>
+        document.getElementById('send-button').addEventListener('click', sendMessage);
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
         async function sendMessage() {
-            const userInput = document.getElementById("user-input").value;
-            const response = await fetch("/chat", {
-                method: "POST",
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: userInput })
+            const userInput = document.getElementById('user-input');
+            const message = userInput.value;
+            if (message.trim() === '') return;
+
+            // Display user message
+            appendMessage(message, 'user');
+            userInput.value = '';
+
+            // Send message to backend and get response
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ message: message })
             });
+
             const data = await response.json();
-            const chatBox = document.getElementById("chat-box");
-            chatBox.innerHTML += `<p><b>Du:</b> ${userInput}</p>`;
-            chatBox.innerHTML += `<p><b>Bot:</b> ${data.reply}</p>`;
-            document.getElementById("user-input").value = "";
+            
+            // Display bot's reply
+            appendMessage(data.reply, 'bot');
+        }
+
+        function appendMessage(message, sender) {
+            const chatBox = document.getElementById('chat-box');
+            const messageContainer = document.createElement('div');
+            messageContainer.classList.add('message-container', sender);
+            
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message');
+            messageElement.innerText = message;
+            
+            messageContainer.appendChild(messageElement);
+            chatBox.appendChild(messageContainer);
+            chatBox.scrollTop = chatBox.scrollHeight;
         }
     </script>
 </body>
